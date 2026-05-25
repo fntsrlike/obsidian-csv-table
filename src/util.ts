@@ -17,11 +17,10 @@ export function applyRowFilters(
     expressions.push(compileExpression(expression))
   }
 
-  let rowIndex = 1;
   for (const row of rows) {
     let passesTests = true
 
-    if (rowIndex > maxRows) {
+    if (filteredRows.length >= maxRows) {
       break
     }
 
@@ -34,7 +33,6 @@ export function applyRowFilters(
     if (passesTests) {
       filteredRows.push(row)
     }
-    rowIndex += 1
   }
   return filteredRows
 }

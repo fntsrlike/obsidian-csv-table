@@ -17,12 +17,21 @@ export function getFilteredCsvData(
     skip_empty_lines = true,
     ...extraOptions
   } = (csvSpec.csvOptions ?? {})
+  let headerColumns: string[] = []
+  const parsedColumns = columns === true
+    ? (header: string[]) => {
+      headerColumns = header
+      return header
+    }
+    : columns
   const csvOptions = {
-    cast, trim, columns, skip_empty_lines, ...extraOptions
+    cast, cast_date, trim, columns: parsedColumns, skip_empty_lines, ...extraOptions
   }
   const parsedCsvData = parseCsv(csvData, csvOptions)
   const columnNames: string[] = []
-  const rowColumns: string[] = Object.keys(parsedCsvData[0])
+  const rowColumns: string[] = parsedCsvData.length > 0
+    ? Object.keys(parsedCsvData[0])
+    : headerColumns
 
   try {
     for (const column of csvSpec.columns ?? rowColumns) {
