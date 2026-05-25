@@ -1,4 +1,4 @@
-import { Plugin, parseYaml, TFile } from "obsidian";
+import { normalizePath, Plugin, parseYaml, TFile } from "obsidian";
 
 import { getFilteredCsvData } from "./csv_table";
 import { TableRenderer, renderErrorPre } from "./render";
@@ -23,7 +23,8 @@ export default class CsvTablePlugin extends Plugin {
             throw new Error("Parameter 'source' is required.");
           }
 
-          const file = this.app.vault.getAbstractFileByPath(tableSpec.source);
+          const sourcePath = normalizePath(tableSpec.source);
+          const file = this.app.vault.getAbstractFileByPath(sourcePath);
           if (!(file instanceof TFile)) {
             throw new Error(
               `CSV file '${tableSpec.source}' could not be found.`
