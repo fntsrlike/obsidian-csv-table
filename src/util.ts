@@ -71,11 +71,15 @@ export function sortRows(
 export function evaluateExpression(row: Record<string, any>, expression: ExpressionFn, columnVariables?: Record<string, string>): any {
   const extendedRow: Record<string, any> = { ...row }
 
-  for (const columnVariable in columnVariables ?? {}) {
-    extendedRow[columnVariable] = row[columnVariables[columnVariable]]
+  for (const [columnVariable, columnName] of Object.entries(columnVariables ?? {})) {
+    extendedRow[columnVariable] = row[columnName]
   }
 
   return expression(extendedRow)
+}
+
+export function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }
 
 export function getCellDisplay(row: Record<string, any>, expression: string): any {

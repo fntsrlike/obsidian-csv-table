@@ -1,24 +1,27 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
+    "baseUrl": "src",
     "inlineSourceMap": true,
     "inlineSources": true,
     "module": "ESNext",
-    "target": "es6",
+    "target": "ES2018",
     "allowJs": true,
     "noImplicitAny": true,
+    "noImplicitThis": true,
+    "noImplicitReturns": true,
     "moduleResolution": "node",
     "importHelpers": true,
+    "strictNullChecks": true,
+    "strictBindCallApply": true,
     "allowSyntheticDefaultImports": true,
+    "useUnknownInCatchVariables": true,
     "esModuleInterop": true,
     "lib": [
-      "dom",
-      "es5",
-      "scripthost",
-      "es2015"
+      "DOM",
+      "ES2018"
     ]
   },
   "include": [
-    "**/*.ts"
+    "src/**/*.ts"
   ]
 }

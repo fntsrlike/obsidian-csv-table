@@ -24,7 +24,7 @@ class FakeElement {
 }
 
 describe('render/TableRenderer', () => {
-  test('adds the plugin class to rendered tables', async () => {
+  test('adds the plugin class to rendered tables', () => {
     const container = new FakeElement()
     const renderer = new TableRenderer(
       ['country'],
@@ -32,7 +32,7 @@ describe('render/TableRenderer', () => {
       container as unknown as HTMLElement
     )
 
-    await renderer.render()
+    renderer.render()
 
     expect(container.children[0].tag).toEqual('table')
     expect(container.children[0].options).toEqual({ cls: 'csv-table' })

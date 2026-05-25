@@ -7,11 +7,11 @@ export class TableRenderer extends MarkdownRenderChild {
     super(container)
   }
 
-  async onload() {
-    await this.render()
+  onload() {
+    this.render()
   }
 
-  async render() {
+  render() {
     const tableEl = this.container.createEl('table', { cls: 'csv-table' })
 
     const theadEl = tableEl.createEl('thead')
