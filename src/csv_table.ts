@@ -1,8 +1,8 @@
-import parseCsv from 'csv-parse/lib/sync'
+import { parse as parseCsv } from 'csv-parse/sync'
 import { compileExpression } from 'filtrex'
 import { CsvTableSpec, CsvTableData, ExtendedSortExpression } from './types'
 
-import { applyRowFilters, getColumnInfo, evaluateExpression, sortRows, getArrayForArrayOrObject, getSortExpression } from './util'
+import { applyRowFilters, getColumnInfo, evaluateExpression, getErrorMessage, sortRows, getArrayForArrayOrObject, getSortExpression } from './util'
 
 
 export function getFilteredCsvData(
@@ -17,12 +17,21 @@ export function getFilteredCsvData(
     skip_empty_lines = true,
     ...extraOptions
   } = (csvSpec.csvOptions ?? {})
+  let headerColumns: string[] = []
+  const parsedColumns = columns === true
+    ? (header: string[]) => {
+      headerColumns = header
+      return header
+    }
+    : columns
   const csvOptions = {
-    cast, trim, columns, skip_empty_lines, ...extraOptions
+    cast, cast_date, trim, columns: parsedColumns, skip_empty_lines, ...extraOptions
   }
-  const parsedCsvData = parseCsv(csvData, csvOptions)
+  const parsedCsvData = parseCsv(csvData, csvOptions) as Record<string, any>[]
   const columnNames: string[] = []
-  const rowColumns: string[] = Object.keys(parsedCsvData[0])
+  const rowColumns: string[] = parsedCsvData.length > 0
+    ? Object.keys(parsedCsvData[0])
+    : headerColumns
 
   try {
     for (const column of csvSpec.columns ?? rowColumns) {
@@ -40,7 +49,7 @@ export function getFilteredCsvData(
       columnNames.push(columnInfo.name)
     }
   } catch (e) {
-    throw new Error(`Error evaluating column expressions: ${e.message}.`)
+    throw new Error(`Error evaluating column expressions: ${getErrorMessage(e)}.`)
   }
 
   let filteredSortedCsvData: Record<string, any>[] = []
@@ -56,7 +65,7 @@ export function getFilteredCsvData(
       csvSpec.columnVariables
     )
   } catch (e) {
-    throw new Error(`Error evaluating filter expressions: ${e.message}.`)
+    throw new Error(`Error evaluating filter expressions: ${getErrorMessage(e)}.`)
   }
 
   return {

@@ -1,8 +1,9 @@
-import { Plugin, parseYaml, TFile } from "obsidian";
+import { normalizePath, Plugin, parseYaml, TFile } from "obsidian";
 
 import { getFilteredCsvData } from "./csv_table";
 import { TableRenderer, renderErrorPre } from "./render";
 import { CsvTableSpec } from "./types";
+import { getErrorMessage } from "./util";
 
 export default class CsvTablePlugin extends Plugin {
   async onload() {
@@ -16,14 +17,15 @@ export default class CsvTablePlugin extends Plugin {
           try {
             tableSpec = parseYaml(csvSpecString);
           } catch (e) {
-            throw new Error(`Could not parse CSV table spec: ${e.message}`);
+            throw new Error(`Could not parse CSV table spec: ${getErrorMessage(e)}`);
           }
 
           if (!tableSpec.source) {
             throw new Error("Parameter 'source' is required.");
           }
 
-          const file = this.app.vault.getAbstractFileByPath(tableSpec.source);
+          const sourcePath = normalizePath(tableSpec.source);
+          const file = this.app.vault.getAbstractFileByPath(sourcePath);
           if (!(file instanceof TFile)) {
             throw new Error(
               `CSV file '${tableSpec.source}' could not be found.`
@@ -36,7 +38,7 @@ export default class CsvTablePlugin extends Plugin {
             new TableRenderer(filteredCsvData.columns, filteredCsvData.rows, el)
           );
         } catch (e) {
-          renderErrorPre(el, e.message);
+          renderErrorPre(el, getErrorMessage(e));
           return;
         }
       }

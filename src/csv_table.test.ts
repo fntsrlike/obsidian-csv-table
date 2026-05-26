@@ -228,4 +228,44 @@ describe('csv_table/getCodeBlockData', () => {
 
     expect(actual).toEqual(expected)
   })
+
+  test('casts dates by default', () => {
+    const csvData = getCsvString([
+      ['event', 'occurred'],
+      ['launch', '2021-06-17'],
+    ])
+    const tableSpec: CsvTableSpec = {
+      source: 'arbitrary.csv'
+    }
+
+    const actual = getFilteredCsvData(tableSpec, csvData)
+
+    expect(actual.rows[0].occurred).toEqual(new Date('2021-06-17'))
+  })
+
+  test('renders headers from a csv with no data rows', () => {
+    const tableSpec: CsvTableSpec = {
+      source: 'arbitrary.csv'
+    }
+
+    const actual = getFilteredCsvData(tableSpec, 'country,population\n')
+
+    expect(actual).toEqual({
+      columns: ['country', 'population'],
+      rows: []
+    })
+  })
+
+  test('renders an empty csv without throwing', () => {
+    const tableSpec: CsvTableSpec = {
+      source: 'arbitrary.csv'
+    }
+
+    const actual = getFilteredCsvData(tableSpec, '')
+
+    expect(actual).toEqual({
+      columns: [],
+      rows: []
+    })
+  })
 })
